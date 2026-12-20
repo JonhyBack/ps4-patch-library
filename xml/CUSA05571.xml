@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+    <TitleID>
+        <ID>CUSA05571</ID>
+    </TitleID>
+    <!-- GOTY 4.06, APP_VER 01.00. The legacy Game Patch loader requires AppVer="mask" for pattern scanning.
+         Based on illusion and Arksama001-PHU's 4.06 reference (PR 224).
+         Reference SHA-256: 846826e257868520f612914360087a66f17acf63f0b2fb0276e204babfb466a1 -->
+    <Metadata Title="The Witcher 3 GOTY"
+              Name="60 FPS Unlock (4.06)"
+              Author="CUSA05571 adaptation of illusion / Arksama001-PHU"
+              PatchVer="1.1"
+              AppVer="mask"
+              AppElf="eboot.bin"
+              Note="Confirmed in gameplay on PS4 Pro with CUSA05571 GOTY 4.06. Actual FPS varies.">
+        <PatchList>
+            <Line Type="mask" Address="be 01 00 00 00 e8 5a a8 bc 00 85 c0 0f 85 e1 01 00 00" Offset="+1" Value="00"/>
+        </PatchList>
+    </Metadata>
+</Patch>

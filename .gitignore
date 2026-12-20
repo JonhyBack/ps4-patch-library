@@ -1,0 +1,12 @@
+.DS_Store
+*.bin
+*.elf
+*.prx
+*.pkg
+*.sfo
+*.ini
+*.bak
+*.zip
+*.cyberducksegment
+*backup*/
+__pycache__/
