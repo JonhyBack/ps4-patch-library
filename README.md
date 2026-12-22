@@ -1,8 +1,8 @@
-# PS4 60 FPS patch library
+# PS4 Patch Library
 
-Unofficial GoldHEN Game Patch files for The Witcher 3 GOTY and the S.T.A.L.K.E.R. trilogy. All four patches have reached 60 FPS in gameplay on a PS4 Pro. Performance varies by scene. Other editions, updates and console models are unverified.
+A collection of unofficial PS4 game patches for GoldHEN. The current collection includes 60 FPS unlocks for The Witcher 3 GOTY and the S.T.A.L.K.E.R. trilogy. All four games reached 60 FPS in gameplay tests on a PS4 Pro. Performance varies by scene. Other editions, updates and console models are unverified.
 
-## Pick your game
+## 60 FPS unlocks
 
 Match **both the title ID and game version**. Download the XML and activation file in the same row using GitHub’s **Download raw file** button, or use **Code → Download ZIP** and extract the pair. [Read the installation and rollback guide](INSTALL.md) before replacing any files.
 
@@ -15,7 +15,7 @@ Match **both the title ID and game version**. Download the XML and activation fi
 
 ## What worked on PS4 Pro
 
-- **The Witcher 3 GOTY** changes the frame presentation interval. The tested 4.06 build reports `VERSION=04.06` and `APP_VER=01.00`. The original 1.00 game is untested. The [standalone Witcher v1.1 release](https://github.com/JonhyBack/witcher3-60fps-cusa05571/releases/tag/v1.1) uses the same patch and activation file.
+- **The Witcher 3 GOTY** changes the frame presentation interval. The tested 4.06 build reports `VERSION=04.06` and `APP_VER=01.00`. The original 1.00 game is untested. The [standalone Witcher v1.1 release](https://github.com/JonhyBack/ps4-patch-library/releases/tag/v1.1) uses the same patch and activation file.
 - **Shadow of Chornobyl** stayed at 30 FPS with Fliprate Remover alone. It reached 60 FPS after adding the XML patch. Whether it also works with the XML alone remains unverified.
 - **Clear Sky and Call of Prypiat** reached 60 FPS with Game Patch alone. Leave Fliprate Remover off for these two titles.
 

@@ -1,4 +1,4 @@
-# Install a PS4 60 FPS patch
+# PS4 Patch Library · Installation and rollback
 
 Use the pair for your exact CUSA and update. A single-game ZIP contains one XML and one activation file. If you downloaded the full library, use the table in README.md to select the pair. The XML filename is the title ID. The patch revision and game update are separate version numbers.
 
