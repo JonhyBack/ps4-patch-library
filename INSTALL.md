@@ -7,7 +7,28 @@ Use the pair for your exact CUSA and update. A single-game ZIP contains one XML 
 1. Close the game and Cheats Manager. Back up your saves before testing mods.
 2. Enable plugin loading and Game Patch in GoldHEN. Check that `/data/GoldHEN/plugins/game_patch.prx` is enabled for your game. If it already loads under `[default]` in `/data/GoldHEN/plugins.ini`, keep that single entry. See the [official plugin setup](https://github.com/GoldHEN/GoldHEN_Plugins_Repository#quick-start).
 3. Disable conflicting FPS patches for the same game. Only Shadow of Chornobyl was tested with Fliprate Remover enabled. To reproduce that setup, use the official plugin under `[CUSA43932]` only. Its necessity is unconfirmed. Leave other games’ settings alone.
-4. Connect with Cyberduck or another FTP client using the address and port displayed by GoldHEN. Open `/data/GoldHEN/patches/`. Create `xml` and `settings` if missing. Download backups of both destination files if present. Record which files were absent.
+4. Enable the GoldHEN FTP server on a trusted local network. Note the IPv4 address and port shown on the console. FTP transfers are unencrypted. Disable FTP when you finish.
+
+## Automatic FTP installation
+
+Use the full repository from **Code → Download ZIP** or a Git clone. Single-game ZIPs support the manual instructions below. The installer needs Python 3.9 or newer and uses the standard library.
+
+1. In Terminal, open the extracted repository folder and run `python3 install.py`.
+2. Enter the PS4 IPv4 address and FTP port separately. Press Enter at the port prompt to use `2121`. The installer uses anonymous passive FTP.
+3. Select the game number. Check the title ID and game version, then enter `y` to confirm. Press Enter instead to cancel.
+4. Wait for the verification message before launching the game. Continue with [Verify in gameplay](#verify-in-gameplay).
+
+The installer checks the game is closed, reads its title and version from `param.sfo`, and checks Game Patch and plugin settings. It needs read access to those paths and write access under `/data/GoldHEN/patches/`. It leaves game files, saves and plugin settings alone. It does not download the executable or verify its hash.
+
+Each run saves the existing XML and activation file under `~/.ps4-patch-library/backups/` in a new folder named for the title and time. On a Mac, use **Finder → Go → Go to Folder** to open that path. In `before.json`, a hash identifies the original file and `null` means it was absent.
+
+The installer adds the entry once, skips identical files and stops on conflicting entries. For Witcher v1.0, use the manual upgrade instructions below. It stages and checks both changed files before replacing originals, retains replaced files with a `.bak` suffix on the PS4, and reconnects to compare the final bytes. A successful run records SHA-256 hashes in `verified.json`.
+
+If a transfer fails, the installer attempts to restore files it changed. If recovery is incomplete, keep the game closed, reconnect and follow [Roll back](#roll-back) using the printed backup folder. A connection loss may leave temporary files ending in `.part` or `.failed`.
+
+## Manual FTP installation
+
+Connect with Cyberduck or another FTP client using the address and port displayed by GoldHEN. Open `/data/GoldHEN/patches/`. Create `xml` and `settings` if missing. Download backups of both destination files if present. Record which files were absent.
 
 ## Keep existing patches
 

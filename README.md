@@ -2,6 +2,16 @@
 
 A collection of unofficial PS4 game patches for GoldHEN. The current collection includes 60 FPS unlocks for The Witcher 3 GOTY and the S.T.A.L.K.E.R. trilogy. All four games reached 60 FPS in gameplay tests on a PS4 Pro. Performance varies by scene. Other editions, updates and console models are unverified.
 
+## Install over FTP
+
+Download and extract the full repository. Close the game, enable GoldHEN FTP and Game Patch, then run this from the repository folder with Python 3.9 or newer.
+
+```sh
+python3 install.py
+```
+
+Enter the PS4 IP and port, pick a game and confirm. The installer backs up existing files, preserves unrelated patches and verifies both files after reconnecting. See [FTP setup and recovery](INSTALL.md#automatic-ftp-installation) for details.
+
 ## 60 FPS unlocks
 
 Match **both the title ID and game version**. Download the XML and activation file in the same row using GitHub’s **Download raw file** button, or use **Code → Download ZIP** and extract the pair. [Read the installation and rollback guide](INSTALL.md) before replacing any files.
@@ -27,6 +37,7 @@ Python 3.9 or later, standard library only. No game files are needed to validate
 
 ```sh
 python3 verify.py
+python3 -m unittest discover -s tests
 python3 verify.py --pack dist
 ```
 
