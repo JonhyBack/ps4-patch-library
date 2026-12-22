@@ -12,6 +12,25 @@ python3 install.py
 
 Enter the PS4 IP and port, pick a game and confirm. The installer backs up existing files, preserves unrelated patches and verifies both files after reconnecting. See [FTP setup and recovery](INSTALL.md#automatic-ftp-installation) for details.
 
+## Upload a large file from a Mac
+
+Use `upload.py` for a single file. For game patches use `install.py` above so existing XML entries are preserved. Run the uploader from a full repository checkout with Python 3.9 or newer. No extra packages are needed.
+
+1. Connect the Mac and PS4 to the same trusted network, enable GoldHEN FTP and check that the destination has enough space. Use an existing writable folder. FTP sends data unencrypted.
+2. Run `python3 upload.py` and enter the local path, PS4 IPv4 address, FTP port (default `2121`) and PS4 folder (default `/data`). Alternatively use the command below with your own path and address. On macOS, `caffeinate -i` prevents idle sleep while the command runs. Keep the lid open.
+3. Follow the **Hash**, **Upload** and **Verify** bars, including speed and estimated time remaining. Wait for the final verified path and SHA-256 before using the file. Disable FTP when finished.
+
+```sh
+caffeinate -i python3 upload.py "$HOME/Downloads/large file.zip" \
+  --host 192.0.2.10 --port 2121 --directory /data
+```
+
+The uploader uses anonymous passive FTP and keeps the local filename. It streams a temporary `ps4-upload-….part` file and reconnects to read it back for SHA-256 verification. A full transfer uses roughly twice the file size in network traffic. The Mac does not store a second copy. Only a verified file is renamed to its destination. Avoid simultaneous writers to the same path.
+
+**Resume.** The default is five retries with increasing delays for temporary connection errors. Use `--retries 10` for a longer retry window. Press Ctrl+C to pause, then run the same command with the same unmodified file and destination. The initial local hash is recalculated. Matching partial uploads resume from the stored byte count. Verification restarts from the beginning if interrupted. The FTP server must support binary SIZE and upload restart (REST with STOR).
+
+**Conflicts.** An existing file of equal size is checked by SHA-256. A matching file is skipped. A different file is left untouched. If verification of a temporary file fails, inspect the exact `.part` path printed by the uploader. Move that partial aside before retrying from scratch. Upload ordinary data files only, since some FTP servers transform executable files during downloads.
+
 ## 60 FPS unlocks
 
 Match **both the title ID and game version**. Download the XML and activation file in the same row using GitHub’s **Download raw file** button, or use **Code → Download ZIP** and extract the pair. [Read the installation and rollback guide](INSTALL.md) before replacing any files.
