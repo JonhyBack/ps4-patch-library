@@ -1,0 +1,46 @@
+{
+  "CUSA05571": {
+    "slug": "Witcher3-GOTY",
+    "game_version": "4.06",
+    "patch_version": "1.1",
+    "activation": "0xb05c8ae890cac0e6.txt",
+    "elf_sha256": "846826e257868520f612914360087a66f17acf63f0b2fb0276e204babfb466a1",
+    "pattern_offset": "0x12b614c",
+    "address": "be 01 00 00 00 e8 5a a8 bc 00 85 c0 0f 85 e1 01 00 00",
+    "offset": "+1",
+    "value": "00"
+  },
+  "CUSA43932": {
+    "slug": "STALKER-Shadow-of-Chornobyl",
+    "game_version": "1.06",
+    "patch_version": "0.1",
+    "activation": "0x227664951cfc5f1c.txt",
+    "elf_sha256": "4888b65351e4db98e0e9a0971660e1c77ccf4be86b8622d990ef0927a37b7f66",
+    "pattern_offset": "0xd0dd99",
+    "address": "c7 00 00 00 f0 41 48 83 c0 04 8b 0d 7f 8e 7d 00 48 89 05 e8 91 94 00 85 c9",
+    "offset": "+4",
+    "value": "7042"
+  },
+  "CUSA43980": {
+    "slug": "STALKER-Clear-Sky",
+    "game_version": "1.06",
+    "patch_version": "0.1",
+    "activation": "0x18f384ba0d829662.txt",
+    "elf_sha256": "f80c0b04a013de770114cb832809131655fa0b67096b6804b1fdebc0aea5a472",
+    "pattern_offset": "0xdb2669",
+    "address": "c7 00 00 00 f0 41 48 83 c0 04 8b 0d 0f 4e 73 00 48 89 05 f0 66 8a 00 85 c9",
+    "offset": "+4",
+    "value": "7042"
+  },
+  "CUSA43978": {
+    "slug": "STALKER-Call-of-Prypiat",
+    "game_version": "1.06",
+    "patch_version": "0.1",
+    "activation": "0x10880c2d55a18841.txt",
+    "elf_sha256": "8b284c2383e7ee3d22b3b99b85449d3e7222112aa922e983fc29d1d7af93cca2",
+    "pattern_offset": "0xdd2439",
+    "address": "c7 00 00 00 f0 41 48 83 c0 04 8b 0d 0f 51 71 00 48 89 05 f0 3a 81 00 85 c9",
+    "offset": "+4",
+    "value": "7042"
+  }
+}

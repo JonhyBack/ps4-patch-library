@@ -1,1 +1,2 @@
 settings/*.txt text eol=lf
+xml/*.xml text eol=lf

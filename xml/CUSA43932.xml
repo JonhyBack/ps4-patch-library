@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+    <TitleID>
+        <ID>CUSA43932</ID>
+    </TitleID>
+    <!-- Test 1, APP_VER 01.06, VERSION 01.00. Local reference ELF SHA-256 4888b65351e4db98e0e9a0971660e1c77ccf4be86b8622d990ef0927a37b7f66 -->
+    <Metadata Title="Stalker: Shadow of Chornobyl"
+              Name="60 FPS engine limit (1.06 test 1)"
+              Author="JonhyBack"
+              PatchVer="0.1"
+              AppVer="mask"
+              AppElf="eboot.bin"
+              Note="Reached 60 FPS on PS4 Pro with Fliprate Remover enabled. CUSA43932 1.06 only. FPS varies by scene.">
+        <PatchList>
+            <Line Type="mask" Address="c7 00 00 00 f0 41 48 83 c0 04 8b 0d 7f 8e 7d 00 48 89 05 e8 91 94 00 85 c9" Offset="+4" Value="7042"/>
+        </PatchList>
+    </Metadata>
+</Patch>

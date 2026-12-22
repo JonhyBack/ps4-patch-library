@@ -1,32 +1,43 @@
-# The Witcher 3 GOTY · PS4 60 FPS unlock
+# PS4 60 FPS patch library
 
-An unofficial GoldHEN Game Patch for **The Witcher 3: Wild Hunt – Game of the Year Edition**, title ID **CUSA05571**, game version **4.06**.
+Unofficial GoldHEN Game Patch files for The Witcher 3 GOTY and the S.T.A.L.K.E.R. trilogy. All four patches have reached 60 FPS in gameplay on a PS4 Pro. Performance varies by scene. Other editions, updates and console models are unverified.
 
-**v1.1 was confirmed working in gameplay on a PS4 Pro.** It allows the game to present up to 60 frames per second on a 60 Hz display. Performance varies by scene. The patch changes one byte in memory at launch and leaves the installed game files, resolution and saves unchanged.
+## Pick your game
 
-[Download v1.1](https://github.com/JonhyBack/witcher3-60fps-cusa05571/archive/refs/tags/v1.1.zip) · [Installation, upgrade and rollback](INSTALL.md)
+Match **both the title ID and game version**. Download the XML and activation file in the same row using GitHub’s **Download raw file** button, or use **Code → Download ZIP** and extract the pair. [Read the installation and rollback guide](INSTALL.md) before replacing any files.
 
-## Before installing
+| Game | Game version | Patch | XML by title ID | Activation file |
+| --- | --- | --- | --- | --- |
+| The Witcher 3 GOTY | 4.06 | v1.1 | [CUSA05571](xml/CUSA05571.xml) | [0xb05c8ae890cac0e6.txt](settings/0xb05c8ae890cac0e6.txt) |
+| S.T.A.L.K.E.R. · Shadow of Chornobyl | 1.06 | v0.1 | [CUSA43932](xml/CUSA43932.xml) | [0x227664951cfc5f1c.txt](settings/0x227664951cfc5f1c.txt) |
+| S.T.A.L.K.E.R. · Clear Sky | 1.06 | v0.1 | [CUSA43980](xml/CUSA43980.xml) | [0x18f384ba0d829662.txt](settings/0x18f384ba0d829662.txt) |
+| S.T.A.L.K.E.R. · Call of Prypiat | 1.06 | v0.1 | [CUSA43978](xml/CUSA43978.xml) | [0x10880c2d55a18841.txt](settings/0x10880c2d55a18841.txt) |
 
-- Check that your game is **CUSA05571, version 4.06**. The tested build reports `VERSION=04.06` and `APP_VER=01.00`. The original 1.00 game and other title IDs are untested.
-- Enable the [GoldHEN Game Patch plugin](https://github.com/GoldHEN/GoldHEN_Plugins_Repository#quick-start). The plugin and game are separate from this repository.
-- Back up any existing `CUSA05571.xml`. The [patch XML](xml/CUSA05571.xml) contains one entry. Follow the [merge instructions](INSTALL.md#keep-existing-patches) to retain other patches. The [activation file](settings/0xb05c8ae890cac0e6.txt) enables this entry.
+## What worked on PS4 Pro
 
-## Why the version says “mask”
+- **The Witcher 3 GOTY** changes the frame presentation interval. The tested 4.06 build reports `VERSION=04.06` and `APP_VER=01.00`. The original 1.00 game is untested. The [standalone Witcher v1.1 release](https://github.com/JonhyBack/witcher3-60fps-cusa05571/releases/tag/v1.1) uses the same patch and activation file.
+- **Shadow of Chornobyl** stayed at 30 FPS with Fliprate Remover alone. It reached 60 FPS after adding the XML patch. Whether it also works with the XML alone remains unverified.
+- **Clear Sky and Call of Prypiat** reached 60 FPS with Game Patch alone. Leave Fliprate Remover off for these two titles.
 
-The [May 2023 loader](https://github.com/GoldHEN/GoldHEN_Plugins_Repository/blob/caacf01174654235459d48ab9d0b9e00a588b300/plugin_src/game_patch/source/main.cpp#L168-L181) selects pattern scanning with `AppVer="mask"`. Its [patch handler](https://github.com/GoldHEN/GoldHEN_Plugins_Repository/blob/caacf01174654235459d48ab9d0b9e00a588b300/plugin_src/game_patch/source/patch.cpp#L259-L266) accepts `Type="mask"`. Version 1.1 uses both. This fixes a v1.0 compatibility issue where the loader could show an applied notification while gameplay stayed at 30 FPS.
+The trilogy patches each change the first engine frame-rate option from 30 to 60 in memory. The three builds report `APP_VER=01.06` and `VERSION=01.00`. Each uses a different instruction sequence. Renaming a file to another title ID will not port the patch.
 
-The plugin searches for an exact 18-byte instruction sequence, so the two version fields on the tested build can differ. It does not check the full executable checksum. Use only the tested build.
+## Verify or package the library
 
-## Optional verification
-
-Run these from the extracted folder with Python 3.9 or later. The first command checks the patch and activation file. The second also checks a local reference executable and simulates the one-byte change without writing to the file.
+Python 3.9 or later, standard library only. No game files are needed to validate the library or create one ZIP per title.
 
 ```sh
 python3 verify.py
+python3 verify.py --pack dist
+```
+
+To check a local reference ELF, supply its path. The verifier identifies the build by SHA-256, checks that the instruction sequence occurs once at the expected location and simulates the edit without writing to the executable.
+
+```sh
 python3 verify.py /path/to/eboot.bin
 ```
 
+[The catalog](catalog.json) records each tested build, expected patch line and activation filename. When adding a game, add its XML and matching settings file, record the reference data and update the table. Keep executables, SFOs, saves, plugin binaries and console backups out of Git.
+
 ## Credits
 
-Based on [illusion’s Witcher 3 patches](https://github.com/illusionyy/PS-Game-Patch/blob/main/patches/xml/TheWitcher3-Orbis.xml) and [Arksama001-PHU’s CUSA05573 4.06 proposal](https://github.com/illusionyy/PS-Game-Patch/pull/224/files). This adaptation targets CUSA05571.
+The Witcher adaptation builds on [illusion’s work](https://github.com/illusionyy/PS-Game-Patch/blob/main/patches/xml/TheWitcher3-Orbis.xml) and [Arksama001-PHU’s CUSA05573 proposal](https://github.com/illusionyy/PS-Game-Patch/pull/224/files). The trilogy patches are by JonhyBack. Thanks to the [GoldHEN plugin developers](https://github.com/GoldHEN/GoldHEN_Plugins_Repository).

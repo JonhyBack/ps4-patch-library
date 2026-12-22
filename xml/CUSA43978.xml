@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+    <TitleID>
+        <ID>CUSA43978</ID>
+    </TitleID>
+    <!-- APP_VER 01.06, VERSION 01.00. Reference ELF SHA-256 8b284c2383e7ee3d22b3b99b85449d3e7222112aa922e983fc29d1d7af93cca2 -->
+    <Metadata Title="Stalker: Call of Prypiat"
+              Name="60 FPS engine limit (1.06 test 1)"
+              Author="JonhyBack"
+              PatchVer="0.1"
+              AppVer="mask"
+              AppElf="eboot.bin"
+              Note="Reached 60 FPS on PS4 Pro with Game Patch alone. CUSA43978 1.06 only. FPS varies by scene.">
+        <PatchList>
+            <Line Type="mask" Address="c7 00 00 00 f0 41 48 83 c0 04 8b 0d 0f 51 71 00 48 89 05 f0 3a 81 00 85 c9" Offset="+4" Value="7042"/>
+        </PatchList>
+    </Metadata>
+</Patch>

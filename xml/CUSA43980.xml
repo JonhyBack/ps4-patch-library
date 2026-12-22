@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+    <TitleID>
+        <ID>CUSA43980</ID>
+    </TitleID>
+    <!-- APP_VER 01.06, VERSION 01.00. Reference ELF SHA-256 f80c0b04a013de770114cb832809131655fa0b67096b6804b1fdebc0aea5a472 -->
+    <Metadata Title="Stalker: Clear Sky"
+              Name="60 FPS engine limit (1.06 test 1)"
+              Author="JonhyBack"
+              PatchVer="0.1"
+              AppVer="mask"
+              AppElf="eboot.bin"
+              Note="Reached 60 FPS on PS4 Pro with Game Patch alone. CUSA43980 1.06 only. FPS varies by scene.">
+        <PatchList>
+            <Line Type="mask" Address="c7 00 00 00 f0 41 48 83 c0 04 8b 0d 0f 4e 73 00 48 89 05 f0 66 8a 00 85 c9" Offset="+4" Value="7042"/>
+        </PatchList>
+    </Metadata>
+</Patch>

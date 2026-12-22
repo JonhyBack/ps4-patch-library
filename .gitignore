@@ -10,3 +10,8 @@
 *.cyberducksegment
 *backup*/
 __pycache__/
+
+dist/
+*.part
+*.ltx
+*.sav
