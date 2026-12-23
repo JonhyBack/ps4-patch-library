@@ -22,3 +22,7 @@ Use Python 3.9+ and the standard library for the CLI tools and offline tests. Ru
 - Keep transfers bounded in memory. Check the stored binary size before resuming, preserve partial data after interruption and verify the full SHA-256 before renaming. A failed directory listing must never be interpreted as an empty directory.
 - Use test doubles or disposable loopback FTP fixtures for development. A real PS4 write or a public push needs authorization for that task. Never assume a previously used console address.
 - Keep local game files, firmware, plugins, saves, backups, network addresses and credentials out of commits. Avoid logging file contents. Keep generated ZIPs in ignored `dist/`.
+
+## GoldHEN reference
+
+See [GOLDHEN.md](GOLDHEN.md) for upstream repositories, console paths, the patch XML format and troubleshooting. Update it when upstream paths or releases change.

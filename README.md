@@ -12,6 +12,8 @@ python3 install.py
 
 Enter the PS4 IP and port, pick a game and confirm. The installer backs up existing files, preserves unrelated patches and verifies both files after reconnecting. See [FTP setup and recovery](INSTALL.md#automatic-ftp-installation) for details.
 
+Working on this repo with an AI agent? Start with [GOLDHEN.md](GOLDHEN.md) and [AGENTS.md](AGENTS.md).
+
 ## Upload a large file from a Mac
 
 Use `upload.py` for a single file. For game patches use `install.py` above so existing XML entries are preserved. Run the uploader from a full repository checkout with Python 3.9 or newer. No extra packages are needed.
