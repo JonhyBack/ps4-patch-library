@@ -119,6 +119,17 @@ def preflight(ftp, tid, spec):
     require(enabled, f"Enable game_patch.prx for {tid} in plugins.ini first.")
 
 
+def same_code(a, b):
+    # GoldHEN masks vary in case, spacing and wildcards. Match if one contains the other.
+    # FF counts as a wildcard, since verify.py bans it in patterns.
+    short, long = sorted(([None if t[0] == "?" or t == "ff" else t
+                           for t in re.findall(r"[0-9a-f]{2}|\?{1,2}", mask.lower())]
+                          for mask in (a, b)), key=len)
+    return bool(short) and any(
+        all(x is None or y is None or x == y for x, y in zip(short, long[i:]))
+        for i in range(len(long) - len(short) + 1))
+
+
 def merge_xml(old, patch, tid):
     if old is None or old == patch:
         return patch
@@ -133,7 +144,8 @@ def merge_xml(old, patch, tid):
         if e in matches:
             continue
         if e.get("AppElf") == new.get("AppElf") and any(
-                line.get("Address") == new.find("PatchList/Line").get("Address")
+                line.get("Type", "").startswith("mask")
+                and same_code(line.get("Address", ""), new.find("PatchList/Line").get("Address"))
                 for line in e.findall("PatchList/Line")):
             raise ValueError("Overlapping patch. Review existing entries and INSTALL.md before retrying.")
     if matches:

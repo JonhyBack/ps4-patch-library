@@ -88,6 +88,16 @@ def pack(directory, catalog):
         print(f"Built {directory / name}")
 
 
+def verify_readme(catalog, text):
+    rows = [line for line in text.splitlines() if line.startswith("|") and "](xml/" in line]
+    check(len(rows) == len(catalog), "README.md: expected one table row per catalog title")
+    for title_id, spec in catalog.items():
+        name = spec["activation"]
+        row = (f"| {spec['game_version']} | v{spec['patch_version']} "
+               f"| [{title_id}](xml/{title_id}.xml) | [{name}](settings/{name}) |")
+        check(any(line.endswith(row) for line in rows), f"{title_id}: README.md row differs from catalog")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path, nargs="?", help="optional local reference ELF")
@@ -101,6 +111,7 @@ def main():
     check(len(expected) == len(catalog), "Duplicate activation key")
     check({p.name for p in (ROOT / "settings").glob("*.txt")} == expected, "Extra activation files")
     check({p.stem for p in (ROOT / "xml").glob("*.xml")} == set(catalog), "Extra XML files")
+    verify_readme(catalog, (ROOT / "README.md").read_text(encoding="utf-8"))
     if args.executable:
         verify_elf(catalog, args.executable)
     if args.pack:

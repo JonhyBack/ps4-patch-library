@@ -3,6 +3,7 @@ import contextlib
 import ftplib
 import io
 import json
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -97,3 +98,129 @@ class TransferTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Concurrent change"):
                 install.restore(self, self.xml, self.existing, b"expected", saved)
         self.assertEqual(self.files[self.xml], b"newer edit")
+
+    def test_equivalent_masks_conflict(self):
+        new = (install.ROOT / "xml/CUSA43980.xml").read_bytes()
+        address = self.spec["address"]
+        cases = {address: True, address.upper(): True, address.replace(" ", ""): True,
+                 address[:-9]: True, "90 " + address: True, address.replace("f0", "??"): True,
+                 address.replace("0f 4e 73", "0f 51 71"): False, "": False}
+        for mask, conflict in cases.items():
+            with self.subTest(mask=mask):
+                old = new.replace(address.encode(), mask.encode()).replace(b'Name="', b'Name="Other ')
+                if conflict:
+                    with self.assertRaisesRegex(ValueError, "Overlapping patch"):
+                        install.merge_xml(old, new, self.tid)
+                else:
+                    self.assertEqual(install.merge_xml(old, new, self.tid).count(b"<Metadata "), 2)
+
+
+def sfo(**fields):
+    keys = values = index = b""
+    for name, value in fields.items():
+        data = value.encode() + b"\0"
+        index += struct.pack("<HHIII", len(keys), 0x204, len(data), len(data), len(values))
+        keys += name.encode() + b"\0"
+        values += data
+    start = 20 + len(index)
+    return struct.pack("<4sIIII", b"\0PSF", 0x101, start, start + len(keys), len(fields)) + index + keys + values
+
+
+class FakeFTP:
+    """Files and directories served through the raw FTP calls the installer uses."""
+
+    def __init__(self, files, dirs=()):
+        self.files, self.dirs = files, set(dirs)
+
+    def retrlines(self, command, callback):
+        parent = command.removeprefix("LIST ")
+        if parent not in self.dirs:
+            raise ftplib.error_perm("550 denied")
+        for path in self.dirs:
+            if path.rpartition("/")[0] == parent:
+                callback(f"drwxr-xr-x 1 ftp ftp 0 Dec 12 12:00 {path.rpartition('/')[2]}")
+        for path, data in self.files.items():
+            if path.rpartition("/")[0] == parent:
+                callback(f"-rw-r--r-- 1 ftp ftp {len(data)} Dec 12 12:00 {path.rpartition('/')[2]}")
+
+    def retrbinary(self, command, callback):
+        callback(self.files[command.removeprefix("RETR ")])
+
+    def mkd(self, path):
+        self.dirs.add(path)
+
+
+class PreflightTests(unittest.TestCase):
+    tid = "CUSA05571"
+    spec = json.loads((install.ROOT / "catalog.json").read_text())[tid]
+    param = f"/system_data/priv/appmeta/{tid}/param.sfo"
+    config = install.BASE + "/config.ini"
+    plugins = install.BASE + "/plugins.ini"
+    prx = install.BASE + "/plugins/game_patch.prx"
+
+    def setUp(self):
+        self.ftp = FakeFTP({
+            self.param: sfo(APP_VER="01.00", TITLE_ID=self.tid, VERSION="04.06"),
+            self.config: b"PluginLoader_Enabled=1\nGame_Patch_Enabled = 1\n",
+            self.plugins: f"[default]\n{self.prx}=true ; on\n".encode(),
+            self.prx: b"prx",
+        }, ["/mnt/sandbox", install.BASE, install.BASE + "/plugins"])
+
+    def preflight(self):
+        install.preflight(self.ftp, self.tid, self.spec)
+
+    def test_accepts_supported_setups(self):
+        self.preflight()
+        self.ftp.files[self.param] = sfo(APP_VER="04.06", TITLE_ID=self.tid, VERSION="01.00")
+        self.ftp.files[self.plugins] = f"[{self.tid}]\n{self.prx}\n".encode()
+        self.preflight()
+
+    def test_running_game_stops(self):
+        self.ftp.dirs.add(f"/mnt/sandbox/{self.tid}_000")
+        with self.assertRaisesRegex(ValueError, "Close the game"):
+            self.preflight()
+
+    def test_unsafe_setups_stop(self):
+        cases = [
+            (self.param, sfo(APP_VER="01.00", TITLE_ID=self.tid, VERSION="01.00"), "Wrong game or update"),
+            (self.param, sfo(APP_VER="04.06", TITLE_ID="CUSA05573"), "Wrong game or update"),
+            (self.param, b"X" * 40, "Invalid game metadata"),
+            (self.param, self.ftp.files[self.param][:-3], "Incomplete game metadata"),
+            (self.config, b"PluginLoader_Enabled=0\nGame_Patch_Enabled=1\n", "Enable PluginLoader_Enabled"),
+            (self.config, b"PluginLoader_Enabled=1\n", "Enable Game_Patch_Enabled"),
+            (self.plugins, f"[default]\n{self.prx}=false\n".encode(), "Game Patch is disabled"),
+            (self.plugins, f"[CUSA00001]\n{self.prx}=true\n".encode(), "Enable game_patch.prx"),
+            (self.plugins, f"[default]\n;{self.prx}=true\n".encode(), "Enable game_patch.prx"),
+        ]
+        for path, data, message in cases:
+            with self.subTest(message=message, data=data), patch.dict(self.ftp.files, {path: data}):
+                with self.assertRaisesRegex(ValueError, message):
+                    self.preflight()
+        del self.ftp.files[self.prx]
+        with self.assertRaisesRegex(ValueError, "Missing game_patch.prx"):
+            self.preflight()
+
+    def test_snapshot_never_guesses(self):
+        self.assertEqual(install.snapshot(self.ftp, self.prx), b"prx")
+        self.assertIsNone(install.snapshot(self.ftp, install.BASE + "/absent"))
+        with self.assertRaises(ftplib.error_perm):
+            install.snapshot(self.ftp, "/denied/file")
+        with self.assertRaisesRegex(ValueError, "Ambiguous path"):
+            install.snapshot(self.ftp, self.prx.upper().replace(install.BASE.upper(), install.BASE)
+                             .replace("/PLUGINS/", "/plugins/"))
+        with patch.object(install, "read", return_value=b"p"):
+            with self.assertRaisesRegex(ValueError, "Incomplete download"):
+                install.snapshot(self.ftp, self.prx)
+        with patch.object(self.ftp, "retrlines", lambda command, callback: callback("total 0")):
+            with self.assertRaisesRegex(ValueError, "Unreadable listing"):
+                install.snapshot(self.ftp, self.prx)
+
+    def test_ensure_dirs(self):
+        for _ in range(2):
+            install.ensure_dirs(self.ftp)
+            self.assertLessEqual({install.PATCHES, install.PATCHES + "/xml",
+                                  install.PATCHES + "/settings"}, self.ftp.dirs)
+        self.ftp.dirs.remove(install.PATCHES + "/xml")
+        self.ftp.dirs.add(install.PATCHES + "/XML")
+        with self.assertRaisesRegex(ValueError, "Check case"):
+            install.ensure_dirs(self.ftp)

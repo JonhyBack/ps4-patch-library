@@ -90,7 +90,8 @@ def transfer(session, source, directory, name, retries):
     require(name != part, "Reserved upload name")
     print(f"Temporary file  {staging}")
     renamed = False
-    for attempt in range(retries + 1):
+    attempt = stored = 0
+    while True:
         try:
             require(fingerprint(source) == original, "Source changed. Run again with a stable file.")
             with session() as ftp:
@@ -105,6 +106,8 @@ def transfer(session, source, directory, name, retries):
                 remote = remote_size(ftp, directory, part)
                 offset = remote or 0
                 require(offset <= total, f"Partial file is too large. Inspect {staging}")
+                if offset > stored:
+                    attempt, stored = 0, offset
                 if remote != total:
                     if offset:
                         print(f"Resuming from byte {offset:,}.")
@@ -130,6 +133,7 @@ def transfer(session, source, directory, name, retries):
             delay = min(2 ** (attempt + 1), 30)
             print(f"\nConnection interrupted ({error}). Retry {attempt + 1}/{retries} in {delay}s.")
             time.sleep(delay)
+            attempt += 1
     print(f"Verified {final} ({total:,} bytes)\nSHA-256  {expected}")
 
 
@@ -139,7 +143,7 @@ def main():
     parser.add_argument("--host", type=ipaddress.IPv4Address, help="PS4 IPv4 address")
     parser.add_argument("--port", type=int, help="FTP port (default 2121)")
     parser.add_argument("--directory", help="existing absolute PS4 directory (default /data)")
-    parser.add_argument("--retries", type=int, default=5, help="reconnect attempts (default 5)")
+    parser.add_argument("--retries", type=int, default=5, help="reconnect attempts without upload progress (default 5)")
     args = parser.parse_args()
     if args.file is None:
         args.file = Path(input("Local file path: ").strip())

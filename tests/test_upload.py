@@ -22,7 +22,7 @@ class UploadTests(unittest.TestCase):
         self.files = {}
         self.stores = []
         self.sessions = 0
-        self.drop = False
+        self.drop = 0
         self.corrupt = False
         self.before_rename = False
 
@@ -51,7 +51,7 @@ class UploadTests(unittest.TestCase):
             self.files[path] += part
             callback(part)
             if self.drop:
-                self.drop = False
+                self.drop -= 1
                 raise ConnectionResetError("interrupted")
         if self.corrupt:
             self.files[path] = b"!" + self.files[path][1:]
@@ -73,11 +73,23 @@ class UploadTests(unittest.TestCase):
             upload.transfer(self.session, source, self.folder, self.local.name, retries)
 
     def test_reconnect_and_resume(self):
-        self.drop = True
+        self.drop = 1
         self.send()
         self.assertEqual(self.stores, [None, 1024])
         self.assertEqual(self.sessions, 3)
         self.assertEqual(self.files, {self.final: self.data})
+
+    def test_progress_resets_retry_count(self):
+        self.drop = 4
+        self.send(retries=1)
+        self.assertEqual(self.stores, [None, 1024, 2048, 3072, 4096])
+        self.assertEqual(self.files, {self.final: self.data})
+
+    def test_retries_stop_without_progress(self):
+        with patch.object(self, "storbinary", side_effect=ConnectionResetError) as store:
+            with self.assertRaises(ConnectionResetError):
+                self.send(retries=2)
+        self.assertEqual(store.call_count, 3)
 
     def test_resume_beyond_four_gib(self):
         # Simulate a large prefix without allocating it. Stop at the first STOR.
@@ -93,7 +105,7 @@ class UploadTests(unittest.TestCase):
             self.assertEqual(store.call_args.kwargs["rest"], offset)
 
     def test_restart_and_repeat(self):
-        self.drop = True
+        self.drop = 1
         with self.assertRaises(ConnectionResetError):
             self.send(retries=0)
         self.assertNotIn(self.final, self.files)
@@ -103,7 +115,7 @@ class UploadTests(unittest.TestCase):
         self.assertEqual(self.files, {self.final: self.data})
 
     def test_new_source_ignores_stale_partial(self):
-        self.drop = True
+        self.drop = 1
         with self.assertRaises(ConnectionResetError):
             self.send(retries=0)
         self.local.write_bytes(self.data[::-1])
